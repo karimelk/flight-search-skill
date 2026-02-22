@@ -36,7 +36,14 @@ class Deal:
     currency: str
     nights: int
     weekends_in_trip: int
+    booking_link: str
     source: str = "google-flights/fli"
+
+
+def google_flights_link(origin: str, destination: str, dep: str, ret: str) -> str:
+    q = f"{origin} to {destination} {dep} return {ret} economy"
+    from urllib.parse import quote
+    return f"https://www.google.com/travel/flights?q={quote(q)}"
 
 
 def get_usd_to_eur_rate() -> float:
@@ -143,14 +150,17 @@ def run_search(
         raw_price_usd = float(row.price)
         conv_price = raw_price_usd * usd_to_eur if target_currency == "EUR" else raw_price_usd
 
+        dep_s = dep.isoformat()
+        ret_s = ret.isoformat()
         deals.append(
             Deal(
-                departure_date=dep.isoformat(),
-                return_date=ret.isoformat(),
+                departure_date=dep_s,
+                return_date=ret_s,
                 price=round(conv_price, 2),
                 currency=target_currency,
                 nights=nights,
                 weekends_in_trip=weekends_in_trip,
+                booking_link=google_flights_link(origin.upper(), destination.upper(), dep_s, ret_s),
             )
         )
 
@@ -167,6 +177,7 @@ def write_csv(path: str, deals: List[Deal]) -> None:
             "currency",
             "nights",
             "weekends_in_trip",
+            "booking_link",
             "source",
         ]
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -233,6 +244,11 @@ def main() -> int:
         print(
             f"{i:>2}. {symbol}{d.price:>6.2f} | {d.departure_date} -> {d.return_date} | weekends={d.weekends_in_trip}"
         )
+        if len(top) <= 5:
+            print(f"    link: {d.booking_link}")
+
+    if len(top) > 5:
+        print("Links available on request (suppressed to avoid overwhelming output).")
 
     return 0
 
