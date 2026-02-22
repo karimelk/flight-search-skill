@@ -43,6 +43,10 @@ This process is script-first (not browser-click-first), which is usually more re
 4. Rank by cheapest price
 5. Return shortlist
 
+Link behavior:
+- If results are **5 or fewer**, include direct booking/search links per option.
+- If results are **more than 5**, suppress links by default and mention they are available on request.
+
 Default policy: no automatic fallback engine unless you explicitly ask.
 
 ---

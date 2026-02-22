@@ -63,6 +63,9 @@ If dependency missing:
 
 - Provide 5-10 options by default unless user asks otherwise.
 - Include per option: departure date, return date, total price, currency, stop limit context.
+- Link policy:
+  - If returned options <= 5: include booking/search link for each option.
+  - If returned options > 5: suppress links and state that links are available on request to avoid overwhelming output.
 - Include quick caveat that prices are dynamic.
 - Add UTC freshness timestamp.
 
